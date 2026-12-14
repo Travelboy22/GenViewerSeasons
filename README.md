@@ -1,9 +1,8 @@
 # GenViewer Seasons
 
-An add-on for [TFC GenViewer](https://github.com/Notenoughmail/TFCGenViewer) (NeoForge 1.21.1, GenViewer 2.1.2 or
-newer, TerraFirmaCraft 4.2.16 or newer) that shows how temperature changes over the year.
+An add-on for [TFC GenViewer](https://github.com/Notenoughmail/TFCGenViewer) that shows how temperature changes over
+the year in a TerraFirmaCraft world: two new maps and a new click step on the map.
 
-By Travelboy22. MIT licence.
 
 ## What it adds
 
@@ -47,6 +46,24 @@ GenViewer Marker: both add-ons hook into GenViewer's map widget in separate plac
 Nothing to script: the add-on reads TFC's climate and draws on GenViewer's screen. There are no items, blocks, tags or
 recipes.
 
+## Versions and branches
+| Branch | Minecraft | Loader | Needs |
+|---|---|---|---|
+| `1.21.1` | 1.21.1 | NeoForge 21.1 | TFC GenViewer 2.1.2+, TerraFirmaCraft 4.2.16+ |
+| `1.20.1` | 1.20.1 | Forge 47 | TFC GenViewer 1.5.1+, TerraFirmaCraft 3.2.30+ |
+
+Differences on 1.20.1:
+- GenViewer 1.5.1 has only the Grid Scale map, so the two maps exist there only. They appear right after Temperature
+  for anyone allowed to see GenViewer's Temperature map.
+- The whole add-on is client side; servers never need it.
+- TFC 3.2 uses an older seasonal formula: every place swings 12 to 18 °C either way (15 at Z 0, 12 at Z 10000 and
+  18 at Z -10000 with a scale of 20000), and January is always the cold month.
+- GenViewer 1.5.1 colours temperature from -23 to 33 °C, so the maps use that range there.
+
 ## Building
-`./gradlew build` (Java 21). GenViewer is in `libs/` (MIT, see `libs/NOTICE.md`); TFC and Patchouli come from the
-Modrinth maven. `./gradlew runGameTestServer` runs the game tests.
+On the `1.21.1` branch: `./gradlew build` (Java 21). GenViewer is in `libs/` (MIT, see `libs/NOTICE.md`); TFC and Patchouli come from the
+Modrinth maven. `./gradlew runGameTestServer` runs the game tests. On the `1.20.1` branch (Java 17) GenViewer and TFC
+both come from the Modrinth maven, and the release jar is the reobfuscated one in `build/libs`.
+
+## License and credit
+MIT. Made by Travelboy22.
