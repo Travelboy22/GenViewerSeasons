@@ -2,11 +2,14 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.travelboy.genviewerseasons.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "genviewerseasons.refmap.json",
   "client": [
+    "ImageBuilderMixin",
     "PreviewPaneMixin",
-    "PreviewScreenMixin",
-    "ViewWorldScreenMixin"
+    "RegionGeneratorMixin",
+    "VisualizerTypeAccessor",
+    "VisualizerTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

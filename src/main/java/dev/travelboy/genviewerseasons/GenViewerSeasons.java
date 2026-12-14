@@ -1,41 +1,25 @@
 package dev.travelboy.genviewerseasons;
 
-import dev.travelboy.genviewerseasons.visualizer.SeasonChunkVisualizer;
-import dev.travelboy.genviewerseasons.visualizer.SeasonLayer;
-import dev.travelboy.genviewerseasons.visualizer.SeasonRegionVisualizer;
-import io.github.notenoughmail.tfcgenviewer.api.GenViewerAPI;
-import io.github.notenoughmail.tfcgenviewer.api.visualizer.IVisualizerType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import dev.travelboy.genviewerseasons.client.SeasonLayers;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /**
- * GenViewer Seasons: seasonal temperature for TFC GenViewer.
+ * GenViewer Seasons for Forge 1.20.1 (TFC GenViewer 1.5.1, TFC 3.2.30).
  * <p>
- * Adds the "Winter Low" and "Summer High" map layers (Grid Scale and Chunk Scale) and, on the client, a third click step on the map
- * that shows the hovered spot's temperature over the year at sea level. The layers are registered on both sides because
- * GenViewer's server checks which layers it knows before it lets a client draw them; the click step is client only.
+ * GenViewer 1.5.1 has one fixed list of map types (an extensible enum, all drawn on the client), so on this version
+ * the whole add-on is client side: {@link SeasonLayers} adds the "Winter Low" and "Summer High" types to that enum,
+ * and the mixins add the third click step. GenViewer shows the two new types to anyone allowed to see its own
+ * Temperature map. On a dedicated server the mod does nothing and is not needed.
  */
 @Mod(GenViewerSeasons.MOD_ID)
 public final class GenViewerSeasons {
     public static final String MOD_ID = "genviewerseasons";
 
-    private static final DeferredRegister<IVisualizerType<?, ?, ?, ?>> VISUALIZERS = DeferredRegister.create(GenViewerAPI.VISUALIZER, MOD_ID);
-    public static final DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonRegionVisualizer> WINTER_REGION = region(SeasonLayer.WINTER_LOW);
-    public static final DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonChunkVisualizer> WINTER_CHUNK = chunk(SeasonLayer.WINTER_LOW);
-    public static final DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonRegionVisualizer> SUMMER_REGION = region(SeasonLayer.SUMMER_HIGH);
-    public static final DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonChunkVisualizer> SUMMER_CHUNK = chunk(SeasonLayer.SUMMER_HIGH);
-
-    private static DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonRegionVisualizer> region(SeasonLayer layer) {
-        return VISUALIZERS.register("region/" + layer.id, () -> new SeasonRegionVisualizer(layer));
-    }
-
-    private static DeferredHolder<IVisualizerType<?, ?, ?, ?>, SeasonChunkVisualizer> chunk(SeasonLayer layer) {
-        return VISUALIZERS.register("chunk/" + layer.id, () -> new SeasonChunkVisualizer(layer));
-    }
-
-    public GenViewerSeasons(IEventBus modBus) {
-        VISUALIZERS.register(modBus);
+    public GenViewerSeasons() {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            SeasonLayers.register();
+        }
     }
 }

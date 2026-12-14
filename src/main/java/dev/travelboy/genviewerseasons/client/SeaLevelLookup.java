@@ -3,26 +3,23 @@ package dev.travelboy.genviewerseasons.client;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.mojang.logging.LogUtils;
-import net.dries007.tfc.world.Seed;
-import net.dries007.tfc.world.TFCChunkGenerator;
 import net.dries007.tfc.world.chunkdata.ChunkData;
-import net.dries007.tfc.world.region.RegionGenerator;
-import net.dries007.tfc.world.settings.Settings;
+import net.dries007.tfc.world.chunkdata.RegionChunkDataGenerator;
 import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Looks up TFC's yearly average sea-level temperature for any block of the previewed world, the same way TFC fills in
- * chunk data when it generates a chunk. Lookups run on one background thread (a region can take a moment the first
- * time), and finished chunks are kept, so moving the mouse over the map never stalls a frame.
+ * Looks up TFC's yearly average sea-level temperature for any block of the previewed world, with the same chunk data
+ * generator GenViewer draws the map with. Lookups run on one background thread and finished chunks are kept, so moving
+ * the mouse over the map never stalls a frame. GenViewer 1.5.1 has one map open at a time, so the lookup for the
+ * generator of the last drawn map is kept here ({@code ImageBuilderMixin} sets it).
  */
 public final class SeaLevelLookup {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,9 +30,9 @@ public final class SeaLevelLookup {
         thread.setContextClassLoader(SeaLevelLookup.class.getClassLoader());
         return thread;
     });
+    private static volatile SeaLevelLookup current;
 
-    private final Settings settings;
-    private final long worldSeed;
+    private final RegionChunkDataGenerator generator;
     private final Map<Long, ChunkData> chunks = Collections.synchronizedMap(new LinkedHashMap<>(256, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Long, ChunkData> eldest) {
@@ -43,26 +40,27 @@ public final class SeaLevelLookup {
         }
     });
     private final Set<Long> pending = ConcurrentHashMap.newKeySet();
-    /** Only touched on the worker thread. */
-    private RegionGenerator regions;
     private volatile boolean failed;
 
-    private SeaLevelLookup(Settings settings, long worldSeed) {
-        this.settings = settings;
-        this.worldSeed = worldSeed;
+    public SeaLevelLookup(RegionChunkDataGenerator generator) {
+        this.generator = generator;
     }
 
-    /** Keeps {@code current} (and its finished chunks) when it already shows this world. */
-    public static SeaLevelLookup forWorld(@Nullable SeaLevelLookup current, TFCChunkGenerator generator, long worldSeed) {
-        Settings settings = generator.settings();
-        if (current != null && current.worldSeed == worldSeed && Objects.equals(current.settings, settings)) {
-            return current;
+    /** Called when GenViewer starts drawing a map; keeps the finished chunks while the generator stays the same. */
+    public static void drawingWith(RegionChunkDataGenerator generator) {
+        SeaLevelLookup lookup = current;
+        if (lookup == null || lookup.generator != generator) {
+            current = new SeaLevelLookup(generator);
         }
-        return new SeaLevelLookup(settings, worldSeed);
+    }
+
+    @Nullable
+    public static SeaLevelLookup current() {
+        return current;
     }
 
     public float temperatureScale() {
-        return settings.temperatureScale();
+        return SettingsHolder.temperatureScale(generator.regionGenerator());
     }
 
     public boolean failed() {
@@ -75,7 +73,7 @@ public final class SeaLevelLookup {
         long key = ChunkPos.asLong(blockX >> 4, blockZ >> 4);
         ChunkData data = chunks.get(key);
         if (data != null) {
-            return data.getAverageSeaLevelTemp(blockX, blockZ);
+            return data.getAverageTemp(blockX, blockZ);
         }
         if (!failed && pending.add(key)) {
             WORKER.execute(() -> generate(key));
@@ -88,10 +86,9 @@ public final class SeaLevelLookup {
             if (failed) {
                 return;
             }
-            if (regions == null) {
-                regions = new RegionGenerator(settings, Seed.of(worldSeed));
-            }
-            chunks.put(key, regions.chunkDataGenerator().createAndGenerate(new ChunkPos(key)));
+            ChunkData data = new ChunkData(generator, new ChunkPos(key));
+            generator.generate(data);
+            chunks.put(key, data);
         } catch (Throwable t) {
             failed = true;
             LOGGER.error("GenViewer Seasons could not work out a temperature", t);

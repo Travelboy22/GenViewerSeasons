@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="genviewerseasons"
+version="${mod_version}"
+displayName="GenViewer Seasons"
+authors="Travelboy22"
+description='''Seasonal temperature for the TFC GenViewer world viewer: Winter Low and Summer High maps (the coldest and warmest time of year at sea level), and a third click on the map that shows a spot's yearly average, low and high at sea level. Client only; servers do not need it.'''
+# Client only: lets clients with or without it join any server
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.genviewerseasons]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.genviewerseasons]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.genviewerseasons]]
+    modId="tfc"
+    mandatory=true
+    versionRange="[3.2.30,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.genviewerseasons]]
+    modId="tfcgenviewer"
+    mandatory=true
+    versionRange="[1.5.1,)"
+    ordering="AFTER"
+    side="CLIENT"
