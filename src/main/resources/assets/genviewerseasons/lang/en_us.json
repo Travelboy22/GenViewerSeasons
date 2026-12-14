@@ -1,0 +1,13 @@
+{
+  "genviewerseasons.visualizer.winter_low": "Winter Low",
+  "genviewerseasons.visualizer.winter_low.description": "Shows the coldest time of year at sea level over land",
+  "genviewerseasons.tooltip.title": "Sea level, over the year",
+  "genviewerseasons.tooltip.average": "Average: %s °C",
+  "genviewerseasons.tooltip.low": "Low (%s): %s °C",
+  "genviewerseasons.tooltip.high": "High (%s): %s °C",
+  "genviewerseasons.tooltip.daily": "±3 °C day to day",
+  "genviewerseasons.tooltip.working": "Working it out...",
+  "genviewerseasons.tooltip.failed": "Could not work it out",
+  "genviewerseasons.month.jan": "Jan",
+  "genviewerseasons.month.jul": "Jul"
+}

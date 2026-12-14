@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0 (NeoForge 1.21.1)
+- New map layer "Winter Low" in Grid Scale and Chunk Scale: the coldest time of year at sea level over land, in the
+  same colours as GenViewer's Temperature layer.
+- New third click step on the map: after the coordinates and the colour description (the biome on biome layers), a
+  click shows the hovered spot's temperature over the year at sea level (Y 63): the yearly average, the low and the
+  high, with the months they fall in. The next click clears it.

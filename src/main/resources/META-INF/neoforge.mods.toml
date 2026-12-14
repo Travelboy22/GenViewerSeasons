@@ -1,0 +1,43 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="genviewerseasons"
+version="${mod_version}"
+displayName="GenViewer Seasons"
+authors="Travelboy22"
+description='''Seasonal temperature for the TFC GenViewer world viewer: a Winter Low map layer (the coldest time of year at sea level), and a third click on the map that shows a spot's yearly average, low and high at sea level. The click works on the client alone; for the map layer on a server, install it on the server too.'''
+# Clients with or without it can join any server, and the other way round
+displayTest="IGNORE_ALL_VERSION"
+
+[[mixins]]
+config="genviewerseasons.mixins.json"
+
+[[dependencies.genviewerseasons]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.genviewerseasons]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.genviewerseasons]]
+modId="tfc"
+type="required"
+versionRange="[4.2.16,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.genviewerseasons]]
+modId="tfcgenviewer"
+type="required"
+versionRange="[2.1.2,)"
+ordering="AFTER"
+side="BOTH"
