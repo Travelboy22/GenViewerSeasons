@@ -7,7 +7,7 @@ modId="genviewerseasons"
 version="${mod_version}"
 displayName="GenViewer Seasons"
 authors="Travelboy22"
-description='''Seasonal temperature for the TFC GenViewer world viewer: a Winter Low map layer (the coldest time of year at sea level), and a third click on the map that shows a spot's yearly average, low and high at sea level. The click works on the client alone; for the map layer on a server, install it on the server too.'''
+description='''Seasonal temperature for the TFC GenViewer world viewer: Winter Low and Summer High map layers (the coldest and warmest time of year at sea level), and a third click on the map that shows a spot's yearly average, low and high at sea level. The click works on the client alone; for the map layers on a server, install it on the server too.'''
 # Clients with or without it can join any server, and the other way round
 displayTest="IGNORE_ALL_VERSION"
 

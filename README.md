@@ -7,10 +7,10 @@ By Travelboy22. MIT licence.
 
 ## What it adds
 
-### Winter Low map layer
-A new layer in both Grid Scale and Chunk Scale, next to GenViewer's own Temperature layer. It colours land by the
-coldest point of the year at sea level, using the same colours and the same -25 to 35 °C range as Temperature, so you
-can flip between the two and see where winters bite. Hovering with the colour description step on shows the band,
+### Winter Low and Summer High map layers
+Two new layers in both Grid Scale and Chunk Scale, next to GenViewer's own Temperature layer. Winter Low colours land
+by the coldest point of the year at sea level, Summer High by the warmest. Both use the same colours and the same -25
+to 35 °C range as Temperature, so you can flip between the three and see where winters bite and summers bake. Hovering with the colour description step on shows the band,
 for example "-10 to -5 °C".
 
 ### Third click step: temperature over the year
@@ -36,7 +36,7 @@ way, which the tooltip notes ("±3 °C day to day").
 
 ## Servers
 - The click step works on the client alone, also on servers without this mod.
-- The Winter Low layer needs the mod on the server too: GenViewer only offers layers the server knows. On a dedicated
+- The Winter Low and Summer High layers need the mod on the server too: GenViewer only offers layers the server knows. On a dedicated
   server GenViewer also needs its own permissions set up (`/tfcgenviewer disable_permissions`, or allow layers one
   by one).
 

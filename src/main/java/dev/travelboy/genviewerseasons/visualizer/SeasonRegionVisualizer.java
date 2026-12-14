@@ -1,6 +1,5 @@
 package dev.travelboy.genviewerseasons.visualizer;
 
-import dev.travelboy.genviewerseasons.SeasonalClimate;
 import io.github.notenoughmail.tfcgenviewer.api.DrawParallelism;
 import io.github.notenoughmail.tfcgenviewer.api.MutableImage;
 import io.github.notenoughmail.tfcgenviewer.api.cache.RegionPointCache;
@@ -17,10 +16,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /**
- * Grid Scale "Winter Low": the coldest point of the year at sea level over land, one pixel per region grid cell.
+ * Grid Scale seasonal layer (Winter Low or Summer High) at sea level over land, one pixel per region grid cell.
  * Same colours and range as GenViewer's own Temperature layer, so the two compare directly.
  */
-public class WinterRegionVisualizer implements IRegionVisualizerType<RegionPointCache, IVisualizerType.NoneOpt> {
+public class SeasonRegionVisualizer implements IRegionVisualizerType<RegionPointCache, IVisualizerType.NoneOpt> {
+    private final SeasonLayer layer;
+
+    public SeasonRegionVisualizer(SeasonLayer layer) {
+        this.layer = layer;
+    }
+
     @Override
     public IVisualizerType.NoneOpt createOptions(RegistryAccess registryAccess) {
         return IVisualizerType.NoneOpt.INSTANCE;
@@ -38,8 +43,8 @@ public class WinterRegionVisualizer implements IRegionVisualizerType<RegionPoint
         RegionPointCache.RegionPoint pair = info.cache().getRegionPoint(imageX, imageY, xPos, zPos);
         if (pair.point().land()) {
             int z = info.pixelResolutionToBlock(zPos, true);
-            float low = SeasonalClimate.low(pair.point().temperature, z, info.settings().temperatureScale());
-            int color = TemperatureVisualizer.TEMPERATURE.get().color(Mth.clampedMap(low, -25f, 35f, 0f, 1f), info);
+            float value = layer.at(pair.point().temperature, z, info.settings().temperatureScale());
+            int color = TemperatureVisualizer.TEMPERATURE.get().color(Mth.clampedMap(value, -25f, 35f, 0f, 1f), info);
             image.setPixel(imageX, imageY, color);
         } else {
             Colors.fillOcean((pair.region().noise() + 1.0) * 0.5, imageX, imageY, image, info);
@@ -58,16 +63,16 @@ public class WinterRegionVisualizer implements IRegionVisualizerType<RegionPoint
 
     @Override
     public Component name() {
-        return WinterLayer.NAME;
+        return layer.name;
     }
 
     @Override
     public Component description() {
-        return WinterLayer.DESCRIPTION;
+        return layer.description;
     }
 
     @Override
     public int sort() {
-        return WinterLayer.SORT;
+        return layer.sort;
     }
 }

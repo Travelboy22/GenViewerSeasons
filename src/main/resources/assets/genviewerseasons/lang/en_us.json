@@ -1,6 +1,8 @@
 {
   "genviewerseasons.visualizer.winter_low": "Winter Low",
   "genviewerseasons.visualizer.winter_low.description": "Shows the coldest time of year at sea level over land",
+  "genviewerseasons.visualizer.summer_high": "Summer High",
+  "genviewerseasons.visualizer.summer_high.description": "Shows the warmest time of year at sea level over land",
   "genviewerseasons.tooltip.title": "Sea level, over the year",
   "genviewerseasons.tooltip.average": "Average: %s °C",
   "genviewerseasons.tooltip.low": "Low (%s): %s °C",

@@ -1,6 +1,5 @@
 package dev.travelboy.genviewerseasons.visualizer;
 
-import dev.travelboy.genviewerseasons.SeasonalClimate;
 import io.github.notenoughmail.tfcgenviewer.api.DrawParallelism;
 import io.github.notenoughmail.tfcgenviewer.api.MutableImage;
 import io.github.notenoughmail.tfcgenviewer.api.cache.ChunkDataProvider;
@@ -17,10 +16,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /**
- * Chunk Scale "Winter Low": the coldest point of the year at sea level over land, one pixel per chunk, read at the
+ * Chunk Scale seasonal layer (Winter Low or Summer High) at sea level over land, one pixel per chunk, read at the
  * chunk's centre like GenViewer's own chunk Temperature layer.
  */
-public class WinterChunkVisualizer implements ITFCChunkVisualizerType.Simple<ChunkDataProvider.Region> {
+public class SeasonChunkVisualizer implements ITFCChunkVisualizerType.Simple<ChunkDataProvider.Region> {
+    private final SeasonLayer layer;
+
+    public SeasonChunkVisualizer(SeasonLayer layer) {
+        this.layer = layer;
+    }
+
     @Override
     public ChunkDataProvider.Region createCache(RegistryAccess registryAccess, TFCChunkGenerator generator, ImageSize size, long worldSeed,
                                                 IVisualizerType.NoneOpt options, DrawParallelism parallelism) {
@@ -35,8 +40,8 @@ public class WinterChunkVisualizer implements ITFCChunkVisualizerType.Simple<Chu
             Colors.fillOcean((data.getRainVariance(7, 7) + 1f) / 2f, imageX, imageY, image, info);
         } else {
             int z = info.pixelResolutionToBlock(zPos, true);
-            float low = SeasonalClimate.low(data.getAverageSeaLevelTemp(7, 7), z, info.settings().temperatureScale());
-            int color = TemperatureVisualizer.TEMPERATURE.get().color(Mth.clampedMap(low, -25f, 35f, 0f, 1f), info);
+            float value = layer.at(data.getAverageSeaLevelTemp(7, 7), z, info.settings().temperatureScale());
+            int color = TemperatureVisualizer.TEMPERATURE.get().color(Mth.clampedMap(value, -25f, 35f, 0f, 1f), info);
             image.setPixel(imageX, imageY, color);
         }
     }
@@ -48,16 +53,16 @@ public class WinterChunkVisualizer implements ITFCChunkVisualizerType.Simple<Chu
 
     @Override
     public Component name() {
-        return WinterLayer.NAME;
+        return layer.name;
     }
 
     @Override
     public Component description() {
-        return WinterLayer.DESCRIPTION;
+        return layer.description;
     }
 
     @Override
     public int sort() {
-        return WinterLayer.SORT;
+        return layer.sort;
     }
 }

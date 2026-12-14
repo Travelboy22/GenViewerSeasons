@@ -3,6 +3,7 @@ package dev.travelboy.genviewerseasons.gametest;
 import dev.travelboy.genviewerseasons.GenViewerSeasons;
 import dev.travelboy.genviewerseasons.SeasonalClimate;
 import dev.travelboy.genviewerseasons.client.SeaLevelLookup;
+import dev.travelboy.genviewerseasons.visualizer.SeasonLayer;
 import io.github.notenoughmail.tfcgenviewer.api.GenViewerAPI;
 import io.github.notenoughmail.tfcgenviewer.api.visualizer.IRegionVisualizerType;
 import io.github.notenoughmail.tfcgenviewer.api.visualizer.ITFCChunkVisualizerType;
@@ -46,10 +47,16 @@ public final class SeasonsGameTests {
 
     @GameTest(template = T)
     public static void layersRegistered(GameTestHelper h) {
-        IVisualizerType<?, ?, ?, ?> region = GenViewerAPI.VISUALIZER_REGISTRY.get(ResourceLocation.fromNamespaceAndPath(GenViewerSeasons.MOD_ID, "region/winter_low"));
-        IVisualizerType<?, ?, ?, ?> chunk = GenViewerAPI.VISUALIZER_REGISTRY.get(ResourceLocation.fromNamespaceAndPath(GenViewerSeasons.MOD_ID, "chunk/winter_low"));
-        check(h, region instanceof IRegionVisualizerType<?, ?>, "region/winter_low is not a Grid Scale layer: " + region);
-        check(h, chunk instanceof ITFCChunkVisualizerType<?, ?>, "chunk/winter_low is not a Chunk Scale layer: " + chunk);
+        for (String id : new String[]{"winter_low", "summer_high"}) {
+            IVisualizerType<?, ?, ?, ?> region = GenViewerAPI.VISUALIZER_REGISTRY.get(ResourceLocation.fromNamespaceAndPath(GenViewerSeasons.MOD_ID, "region/" + id));
+            IVisualizerType<?, ?, ?, ?> chunk = GenViewerAPI.VISUALIZER_REGISTRY.get(ResourceLocation.fromNamespaceAndPath(GenViewerSeasons.MOD_ID, "chunk/" + id));
+            check(h, region instanceof IRegionVisualizerType<?, ?>, "region/" + id + " is not a Grid Scale layer: " + region);
+            check(h, chunk instanceof ITFCChunkVisualizerType<?, ?>, "chunk/" + id + " is not a Chunk Scale layer: " + chunk);
+        }
+        // Each layer shows its own end of the year
+        float average = 4.5f;
+        check(h, SeasonLayer.WINTER_LOW.at(average, 0, 20000f) == SeasonalClimate.low(average, 0, 20000f), "Winter Low should use the low");
+        check(h, SeasonLayer.SUMMER_HIGH.at(average, 0, 20000f) == SeasonalClimate.high(average, 0, 20000f), "Summer High should use the high");
         h.succeed();
     }
 
