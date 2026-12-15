@@ -21,7 +21,16 @@ the biome layers), then nothing. This add-on puts one more step before nothing:
 3. **Sea level, over the year**: the yearly average, the low and the high, with the month each falls in
 4. Nothing
 
-The numbers are for sea level (Y 63) and come from TFC's own climate code. Real days also vary by about 3 °C either
+The numbers are for sea level (Y 63) and come from TFC's own climate code.
+
+## Works with any pack
+Nothing is a fixed table: everything is worked out for the world on screen.
+- The yearly average comes from TFC's own world generation for that world's seed and TFC world settings (temperature
+  scale, constant temperature, continentalness), so packs with other settings, and mods or data that change TFC's
+  climate generation, are followed.
+- In the in-game viewer on 1.21.1, the winter and summer values come from the world's own climate model, so a mod or
+  pack that changes TFC's seasons (by changing TFC's overworld climate model) is followed too. In the world-creation
+  preview, and on 1.20.1, TFC's standard seasonal formula is used with the world's temperature scale. Real days also vary by about 3 °C either
 way, which the tooltip notes ("±3 °C day to day").
 
 ## How TFC's temperature works (TFC 4.2)
