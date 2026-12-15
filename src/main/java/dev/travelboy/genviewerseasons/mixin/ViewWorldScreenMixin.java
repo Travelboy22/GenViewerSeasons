@@ -7,7 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.travelboy.genviewerseasons.SeasonalClimate;
 import dev.travelboy.genviewerseasons.client.SeasonalPane;
+import dev.travelboy.genviewerseasons.client.WorldSeasons;
 import io.github.notenoughmail.tfcgenviewer.api.DrawParallelism;
 import io.github.notenoughmail.tfcgenviewer.api.scale.ImageSize;
 import io.github.notenoughmail.tfcgenviewer.api.visualizer.IVisualizerType;
@@ -19,6 +21,7 @@ import net.minecraft.core.RegistryAccess;
 /**
  * Tells the preview pane which world it shows: {@code visualize()} hands the generator and the world seed to the
  * layer's {@code createCache}, and this passes the same two to the pane for the temperature click step.
+ * The in-game viewer also hands the world's own climate model to the season maths, so modded seasons are followed.
  */
 @Mixin(value = ViewWorldScreen.class, remap = false)
 public abstract class ViewWorldScreenMixin {
@@ -30,6 +33,7 @@ public abstract class ViewWorldScreenMixin {
     private Object genviewerseasons$rememberWorld(IVisualizerType visualizer, RegistryAccess registryAccess, ChunkGeneratorExtension generator,
                                                     ImageSize size, long worldSeed, IVisualizerType.Options options, DrawParallelism parallelism,
                                                     Operation<Object> original) {
+        SeasonalClimate.worldModel = WorldSeasons.ofCurrentLevel();
         ((SeasonalPane) previewPane).genviewerseasons$setWorld(generator, worldSeed);
         return original.call(visualizer, registryAccess, generator, size, worldSeed, options, parallelism);
     }

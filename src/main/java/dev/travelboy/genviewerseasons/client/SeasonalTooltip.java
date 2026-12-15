@@ -27,7 +27,7 @@ public final class SeasonalTooltip {
             return List.of(TITLE, WORKING);
         }
         float scale = lookup.temperatureScale();
-        boolean coldInJanuary = SeasonalClimate.coldInJanuary(blockZ, scale);
+        boolean coldInJanuary = SeasonalClimate.coldInJanuary(average, blockZ, scale);
         return List.of(
             TITLE,
             Component.translatable("genviewerseasons.tooltip.average", degrees(average)),

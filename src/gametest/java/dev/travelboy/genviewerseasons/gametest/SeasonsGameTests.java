@@ -74,7 +74,7 @@ public final class SeasonsGameTests {
                     check(h, Math.abs(low - Math.min(january, july)) < 1e-3f, "low at z " + z + " scale " + scale + ": " + low + " vs TFC " + Math.min(january, july));
                     check(h, Math.abs(high - Math.max(january, july)) < 1e-3f, "high at z " + z + " scale " + scale + ": " + high + " vs TFC " + Math.max(january, july));
                     boolean janCold = january <= july;
-                    check(h, SeasonalClimate.coldInJanuary(z, scale) == janCold || Math.abs(january - july) < 1e-3f, "cold month at z " + z);
+                    check(h, SeasonalClimate.coldInJanuary(average, z, scale) == janCold || Math.abs(january - july) < 1e-3f, "cold month at z " + z);
                 }
             }
         }
@@ -87,9 +87,43 @@ public final class SeasonsGameTests {
         check(h, Math.abs(SeasonalClimate.julySwing(10000, 20000f)) < 1e-3f, "swing at z 10000: " + SeasonalClimate.julySwing(10000, 20000f));
         check(h, Math.abs(SeasonalClimate.julySwing(0, 20000f) - 9f) < 1e-3f, "swing at z 0: " + SeasonalClimate.julySwing(0, 20000f));
         check(h, Math.abs(SeasonalClimate.julySwing(-10000, 20000f) - 18f) < 1e-3f, "swing at z -10000: " + SeasonalClimate.julySwing(-10000, 20000f));
-        check(h, SeasonalClimate.coldInJanuary(0, 20000f), "January should be cold at z 0");
-        check(h, !SeasonalClimate.coldInJanuary(30000, 20000f), "July should be cold at z 30000");
+        check(h, SeasonalClimate.coldInJanuary(4.5f, 0, 20000f), "January should be cold at z 0");
+        check(h, !SeasonalClimate.coldInJanuary(4.5f, 30000, 20000f), "July should be cold at z 30000");
         check(h, SeasonalClimate.julySwing(1234, 0f) == 0f, "scale 0 has no seasons");
+        h.succeed();
+    }
+
+    /**
+     * With the world's climate model set (as in the in-game viewer), the numbers come from that model: TFC's own model
+     * gives the same as the formula, and a model with different seasons changes the result.
+     */
+    @GameTest(template = T)
+    public static void worldModelIsFollowed(GameTestHelper h) {
+        try {
+            OverworldClimateModel tfc = tfcModel(20000f);
+            SeasonalClimate.worldModel = (z, average, monthFactor) -> tfc.getAverageMonthlyTemperature(z, 63, average, monthFactor, false);
+            for (int z = -30000; z <= 30000; z += 997) {
+                SeasonalClimate.MonthlyModel saved = SeasonalClimate.worldModel;
+                float low = SeasonalClimate.low(4.5f, z, 20000f);
+                float high = SeasonalClimate.high(4.5f, z, 20000f);
+                SeasonalClimate.worldModel = null;
+                check(h, Math.abs(low - SeasonalClimate.low(4.5f, z, 20000f)) < 1e-3f, "TFC model low at z " + z);
+                check(h, Math.abs(high - SeasonalClimate.high(4.5f, z, 20000f)) < 1e-3f, "TFC model high at z " + z);
+                SeasonalClimate.worldModel = saved;
+            }
+            // A pack whose seasons swing 30 degrees everywhere
+            SeasonalClimate.worldModel = (z, average, monthFactor) -> average + 30f * monthFactor;
+            check(h, SeasonalClimate.low(10f, 0, 20000f) == -20f, "modded low: " + SeasonalClimate.low(10f, 0, 20000f));
+            check(h, SeasonalClimate.high(10f, 0, 20000f) == 40f, "modded high: " + SeasonalClimate.high(10f, 0, 20000f));
+            check(h, SeasonLayer.WINTER_LOW.at(10f, 0, 20000f) == -20f, "Winter Low follows the model");
+            check(h, SeasonalClimate.coldInJanuary(10f, 0, 20000f), "January cold in the modded model");
+            // A model that fails falls back to the formula
+            SeasonalClimate.worldModel = (z, average, monthFactor) -> { throw new IllegalStateException("no"); };
+            check(h, Math.abs(SeasonalClimate.low(4.5f, 0, 20000f) - (4.5f - 9f)) < 1e-3f, "fallback low");
+            check(h, SeasonalClimate.worldModel == null, "a failing model is dropped");
+        } finally {
+            SeasonalClimate.worldModel = null;
+        }
         h.succeed();
     }
 
